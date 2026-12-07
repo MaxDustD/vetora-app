@@ -6,6 +6,8 @@ import '../../features/favorites/data/favorites_storage.dart';
 import '../../features/favorites/presentation/favorites_controller.dart';
 import '../../features/favorites/presentation/favorites_page.dart';
 import '../../features/favorites/presentation/widgets/favorite_button.dart';
+import '../../features/feedback/domain/feedback_repository.dart';
+import '../../features/feedback/presentation/pages/feedback_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/modules/domain/study_module.dart';
 import '../../features/modules/domain/study_module_repository.dart';
@@ -24,11 +26,13 @@ class AppShell extends StatefulWidget {
   const AppShell({
     super.key,
     required this.repository,
+    required this.feedbackRepository,
     this.profileStorage = const ProfileStorage(),
     this.favoritesStorage = const FavoritesStorage(),
   });
 
   final StudyModuleRepository repository;
+  final FeedbackRepository feedbackRepository;
   final ProfileStorage profileStorage;
   final FavoritesStorage favoritesStorage;
 
@@ -83,6 +87,14 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
+  void _openFeedback() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => FeedbackPage(repository: widget.feedbackRepository),
+      ),
+    );
+  }
+
   Future<void> _loadProfile() async {
     try {
       final profile = await widget.profileStorage.load();
@@ -128,6 +140,7 @@ class _AppShellState extends State<AppShell> {
               profile: _profile,
               storage: widget.profileStorage,
               onSaved: (profile) => setState(() => _profile = profile),
+              onOpenFeedback: _openFeedback,
             ),
           ],
         ),

@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app/app_dependencies.dart';
 import 'app/config/supabase_config.dart';
 import 'app/vetora_app.dart';
+import 'features/feedback/data/supabase_feedback_repository.dart';
 import 'features/modules/data/supabase_study_module_repository.dart';
 
 Future<void> main() async {
@@ -27,6 +28,12 @@ Future<void> main() async {
   );
 
   final repository = SupabaseStudyModuleRepository(Supabase.instance.client);
-  final dependencies = await AppDependencies.load(repository: repository);
+  final feedbackRepository = SupabaseFeedbackRepository(
+    Supabase.instance.client,
+  );
+  final dependencies = await AppDependencies.load(
+    repository: repository,
+    feedbackRepository: feedbackRepository,
+  );
   runApp(VetoraApp(dependencies: dependencies));
 }

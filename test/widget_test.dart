@@ -2,12 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:vetora/app/app_dependencies.dart';
+
 import 'package:vetora/app/app_routes.dart';
 import 'package:vetora/app/vetora_app.dart';
 import 'package:vetora/core/storage/onboarding_storage.dart';
 import 'package:vetora/app/shell/app_shell.dart';
 import 'package:vetora/features/calculator/presentation/calculator_page.dart';
+import 'package:vetora/features/feedback/data/fake_feedback_repository.dart';
 import 'package:vetora/features/favorites/data/favorites_storage.dart';
+import 'package:vetora/features/feedback/presentation/pages/feedback_page.dart';
+import 'package:vetora/features/modules/data/fake_study_module_repository.dart';
 import 'package:vetora/features/modules/presentation/pages/module_detail_page.dart';
 import 'package:vetora/features/home/presentation/pages/home_page.dart';
 import 'package:vetora/features/home/presentation/widgets/study_focus_card.dart';
@@ -16,6 +21,13 @@ import 'package:vetora/features/startup/presentation/splash_page.dart';
 
 /// Cenários de validação do fluxo inicial e das telas principais.
 void main() {
+  Widget testApp() => VetoraApp(
+    dependencies: AppDependencies(
+      repository: const FakeStudyModuleRepository(),
+      feedbackRepository: FakeFeedbackRepository(delay: Duration.zero),
+    ),
+  );
+
   /// O repositório falso da AppShell tem 800 ms de atraso: avança o relógio
   /// até a lista chegar, para não deixar timers pendentes no fim do teste.
   Future<void> settleHome(WidgetTester tester) async {
@@ -38,7 +50,7 @@ void main() {
   ) async {
     SharedPreferences.setMockInitialValues({});
 
-    await tester.pumpWidget(const VetoraApp());
+    await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();
 
     expect(find.byType(OnboardingPage), findsOneWidget);
@@ -76,7 +88,7 @@ void main() {
       OnboardingStorage.onboardingCompletedKey: true,
     });
 
-    await tester.pumpWidget(const VetoraApp());
+    await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();
     await settleHome(tester);
 
@@ -100,7 +112,7 @@ void main() {
       OnboardingStorage.onboardingCompletedKey: true,
     });
 
-    await tester.pumpWidget(const VetoraApp());
+    await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();
     await settleHome(tester);
 
@@ -118,7 +130,7 @@ void main() {
       OnboardingStorage.onboardingCompletedKey: true,
     });
 
-    await tester.pumpWidget(const VetoraApp());
+    await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();
     await settleHome(tester);
 
@@ -145,7 +157,7 @@ void main() {
       OnboardingStorage.onboardingCompletedKey: true,
     });
 
-    await tester.pumpWidget(const VetoraApp());
+    await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();
     await settleHome(tester);
 
@@ -168,7 +180,7 @@ void main() {
       OnboardingStorage.onboardingCompletedKey: true,
     });
 
-    await tester.pumpWidget(const VetoraApp());
+    await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();
     await settleHome(tester);
 
@@ -199,7 +211,7 @@ void main() {
       OnboardingStorage.onboardingCompletedKey: true,
     });
 
-    await tester.pumpWidget(const VetoraApp());
+    await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();
     await settleHome(tester);
     await tester.tap(navDestination('Perfil'));
@@ -236,12 +248,28 @@ void main() {
     expect(prefs.getStringList('profile_preferences'), ['Física']);
   });
 
+  testWidgets('Perfil abre a lista de feedbacks', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      OnboardingStorage.onboardingCompletedKey: true,
+    });
+
+    await tester.pumpWidget(testApp());
+    await tester.pumpAndSettle();
+    await tester.tap(navDestination('Perfil'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Enviar feedback'));
+    await tester.tap(find.text('Enviar feedback'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(FeedbackPage), findsOneWidget);
+    expect(find.textContaining('Ainda não há feedbacks.'), findsOneWidget);
+  });
   testWidgets('Cenário C — "Pular" na página 1 conclui o onboarding', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
 
-    await tester.pumpWidget(const VetoraApp());
+    await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();
     await tester.tap(find.text('Pular'));
     await tester.pumpAndSettle();
@@ -256,7 +284,7 @@ void main() {
   ) async {
     SharedPreferences.setMockInitialValues({});
 
-    await tester.pumpWidget(const VetoraApp());
+    await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Próxima etapa'));
     await tester.pumpAndSettle();

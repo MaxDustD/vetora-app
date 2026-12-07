@@ -31,6 +31,7 @@ class VetoraApp extends StatelessWidget {
       AppRoutes.onboarding => const OnboardingPage(),
       AppRoutes.home => AppShell(
         repository: dependencies.repository,
+        feedbackRepository: dependencies.feedbackRepository,
         favoritesStorage: dependencies.favoritesStorage,
       ),
       _ => const SplashPage(),
