@@ -12,11 +12,13 @@ class ProfilePage extends StatefulWidget {
     required this.onSaved,
     super.key,
     this.storage = const ProfileStorage(),
+    this.onOpenFeedback,
   });
 
   final UserProfile profile;
   final ValueChanged<UserProfile> onSaved;
   final ProfileStorage storage;
+  final VoidCallback? onOpenFeedback;
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
@@ -176,6 +178,14 @@ class _ProfilePageState extends State<ProfilePage> {
                         : const Icon(Icons.check_rounded),
                     label: Text(_isSaving ? 'Salvando...' : 'Salvar perfil'),
                   ),
+                  if (widget.onOpenFeedback != null) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    OutlinedButton.icon(
+                      onPressed: widget.onOpenFeedback,
+                      icon: const Icon(Icons.feedback_outlined),
+                      label: const Text('Enviar feedback'),
+                    ),
+                  ],
                 ],
               ),
             ),
