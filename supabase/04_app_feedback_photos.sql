@@ -4,6 +4,15 @@
 alter table public.app_feedback
   add column if not exists photo_path text;
 
+-- Normalize paths from earlier uploads that included the bucket id.
+update public.app_feedback
+set photo_path = substr(
+  photo_path,
+  length('app-feedback-photos/') + 1
+)
+where left(photo_path, length('app-feedback-photos/')) =
+  'app-feedback-photos/';
+
 insert into storage.buckets (id, name, public)
 values ('app-feedback-photos', 'app-feedback-photos', true)
 on conflict (id) do update

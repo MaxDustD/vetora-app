@@ -76,7 +76,7 @@ class SupabaseFeedbackRepository implements FeedbackRepository {
     }
 
     final path = '${DateTime.now().millisecondsSinceEpoch}_$fileName';
-    return _client.storage
+    final uploadedPath = await _client.storage
         .from(imagesBucket)
         .uploadBinary(
           path,
@@ -86,10 +86,19 @@ class SupabaseFeedbackRepository implements FeedbackRepository {
             upsert: true,
           ),
         );
+    return FeedbackJson.relativeStoragePath(
+      bucketName: imagesBucket,
+      path: uploadedPath,
+    );
   }
 
-  String _publicUrlForPhotoPath(String path) =>
-      _client.storage.from(imagesBucket).getPublicUrl(path);
+  String _publicUrlForPhotoPath(String path) {
+    final relativePath = FeedbackJson.relativeStoragePath(
+      bucketName: imagesBucket,
+      path: path,
+    );
+    return _client.storage.from(imagesBucket).getPublicUrl(relativePath);
+  }
 
   Future<T> _guard<T>(String action, Future<T> Function() run) async {
     try {

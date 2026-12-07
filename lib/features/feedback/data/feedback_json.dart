@@ -5,6 +5,17 @@ import '../domain/new_app_feedback.dart';
 /// Conversão entre os modelos de feedback e as colunas da tabela
 /// `app_feedback`.
 abstract final class FeedbackJson {
+  /// Converte chaves retornadas pelo Storage em caminhos relativos ao bucket.
+  static String relativeStoragePath({
+    required String bucketName,
+    required String path,
+  }) {
+    final bucketPrefix = '$bucketName/';
+    return path.startsWith(bucketPrefix)
+        ? path.substring(bucketPrefix.length)
+        : path;
+  }
+
   static AppFeedback fromMap(
     Map<String, dynamic> json, {
     required String Function(String path) publicUrlForPhotoPath,

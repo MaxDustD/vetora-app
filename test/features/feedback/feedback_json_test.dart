@@ -5,6 +5,23 @@ import 'package:vetora/features/feedback/domain/feedback_category.dart';
 import 'package:vetora/features/feedback/domain/new_app_feedback.dart';
 
 void main() {
+  test('remove o prefixo do bucket dos caminhos retornados pelo Storage', () {
+    expect(
+      FeedbackJson.relativeStoragePath(
+        bucketName: 'app-feedback-photos',
+        path: 'app-feedback-photos/1796649730790_scaled_launch_icon.png',
+      ),
+      '1796649730790_scaled_launch_icon.png',
+    );
+    expect(
+      FeedbackJson.relativeStoragePath(
+        bucketName: 'app-feedback-photos',
+        path: '1796649730790_scaled_launch_icon.png',
+      ),
+      '1796649730790_scaled_launch_icon.png',
+    );
+  });
+
   test('mapeia registro do banco para entidade de domínio', () {
     final feedback = FeedbackJson.fromMap({
       'id': '00000000-0000-0000-0000-000000000001',
